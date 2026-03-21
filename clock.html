@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Clock - Multiple Time Zones</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', monospace;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 28px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .clocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .clock {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .clock:hover {
+            transform: translateY(-5px);
+        }
+
+        .timezone-name {
+            color: #ffd700;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .time-display {
+            color: white;
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            font-family: 'Courier New', monospace;
+            margin-bottom: 5px;
+        }
+
+        .date-display {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .ampm {
+            color: #ffd700;
+            font-size: 14px;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 22px;
+                margin-bottom: 20px;
+            }
+
+            .clocks-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 15px;
+            }
+
+            .time-display {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🕐 World Clock</h1>
+        <div class="clocks-grid">
+            <div class="clock">
+                <div class="timezone-name">UTC (Coordinated Universal Time)</div>
+                <div class="time-display" id="utc"></div>
+                <div class="date-display" id="utc-date"></div>
+                <div class="ampm" id="utc-ampm"></div>
+            </div>
+
+            <div class="clock">
+                <div class="timezone-name">IST (India Standard Time)</div>
+                <div class="time-display" id="ist"></div>
+                <div class="date-display" id="ist-date"></div>
+                <div class="ampm" id="ist-ampm"></div>
+            </div>
+
+            <div class="clock">
+                <div class="timezone-name">EST (Eastern Standard Time)</div>
+                <div class="time-display" id="est"></div>
+                <div class="date-display" id="est-date"></div>
+                <div class="ampm" id="est-ampm"></div>
+            </div>
+
+            <div class="clock">
+                <div class="timezone-name">GMT (Greenwich Mean Time)</div>
+                <div class="time-display" id="gmt"></div>
+                <div class="date-display" id="gmt-date"></div>
+                <div class="ampm" id="gmt-ampm"></div>
+            </div>
+
+            <div class="clock">
+                <div class="timezone-name">PST (Pacific Standard Time)</div>
+                <div class="time-display" id="pst"></div>
+                <div class="date-display" id="pst-date"></div>
+                <div class="ampm" id="pst-ampm"></div>
+            </div>
+
+            <div class="clock">
+                <div class="timezone-name">JST (Japan Standard Time)</div>
+                <div class="time-display" id="jst"></div>
+                <div class="date-display" id="jst-date"></div>
+                <div class="ampm" id="jst-ampm"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateClocks() {
+            const now = new Date();
+
+            const timezones = [
+                { id: 'utc', offset: 0, name: 'UTC' },
+                { id: 'ist', offset: 5.5, name: 'IST' },
+                { id: 'est', offset: -5, name: 'EST' },
+                { id: 'gmt', offset: 0, name: 'GMT' },
+                { id: 'pst', offset: -8, name: 'PST' },
+                { id: 'jst', offset: 9, name: 'JST' }
+            ];
+
+            timezones.forEach(tz => {
+                // Calculate time in different timezone
+                const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+                const tzTime = new Date(utcTime + (3600000 * tz.offset));
+
+                // Format time
+                const hours = String(tzTime.getHours()).padStart(2, '0');
+                const minutes = String(tzTime.getMinutes()).padStart(2, '0');
+                const seconds = String(tzTime.getSeconds()).padStart(2, '0');
+                const timeString = `${hours}:${minutes}:${seconds}`;
+
+                // Format date
+                const options = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
+                const dateString = tzTime.toLocaleDateString('en-US', options);
+
+                // Determine AM/PM
+                const ampm = tzTime.getHours() >= 12 ? 'PM' : 'AM';
+
+                // Update DOM
+                document.getElementById(tz.id).textContent = timeString;
+                document.getElementById(tz.id + '-date').textContent = dateString;
+                document.getElementById(tz.id + '-ampm').textContent = ampm;
+            });
+        }
+
+        // Update clocks immediately and then every second
+        updateClocks();
+        setInterval(updateClocks, 1000);
+    </script>
+</body>
+</html>
